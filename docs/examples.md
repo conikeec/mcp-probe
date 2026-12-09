@@ -405,6 +405,42 @@ mcp-probe export --http-sse https://api.example.com/mcp \
   --format json --output api-capabilities.json
 ```
 
+### Example: Floo Remote MCP Server (Hosted)
+
+Floo (https://getfloo.com) is a hosted MCP server: it lets agents build and run production web apps (hosting, Postgres, auth, scheduled jobs and storage) through MCP. The server is remote and uses Streamable HTTP, so there is nothing to install or spawn locally. It authenticates with a Floo API key sent as a Bearer token.
+
+**Debug and test the Floo server with the CLI**
+
+```bash
+# Set your Floo API key
+export FLOO_KEY="your Floo API key"
+
+# List Floo's tools (list_orgs, list_apps, create_app, plan_deploy, get_logs, ...)
+mcp-probe debug --non-interactive --http-sse https://api.getfloo.com/mcp \
+  --auth-header "Bearer $FLOO_KEY"
+
+# Run comprehensive tests
+mcp-probe test --http-sse https://api.getfloo.com/mcp \
+  --auth-header "Bearer $FLOO_KEY" \
+  --report --output-dir ./floo-tests
+
+# Export Floo's capabilities for documentation
+mcp-probe export --http-sse https://api.getfloo.com/mcp \
+  --auth-header "Bearer $FLOO_KEY" \
+  --format json --output floo-capabilities.json
+```
+
+**Connect with the SDK**
+
+The runnable example in [examples/floo_remote_client.rs](https://github.com/conikeec/mcp-probe/blob/main/examples/floo_remote_client.rs) is modeled on `simple_client.rs`: it builds an `HttpSse` transport config for `https://api.getfloo.com/mcp` with the `FLOO_KEY` value in the `Authorization` header, connects, lists Floo's tools, and calls the read-only `list_orgs` tool:
+
+```bash
+export FLOO_KEY="your Floo API key"
+cargo run --example floo_remote_client
+```
+
+See Floo's MCP guide at https://getfloo.com/docs/guides/mcp for the full tool list.
+
 ## 🏢 Professional Use Cases
 
 ### Use Case 1: CI/CD Pipeline Integration
